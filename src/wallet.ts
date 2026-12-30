@@ -34,11 +34,19 @@ export async function connect(): Promise<Address> {
   return a;
 }
 export function plain(e: unknown): string {
-  const m = (e as { shortMessage?: string; message?: string })?.shortMessage ?? (e as Error)?.message ?? "";
+  // The contract's own reason sits deeper than the short message.
+  let m = "";
+  for (let x = e as { shortMessage?: string; message?: string; data?: { errorName?: string }; cause?: unknown } | undefined, i = 0; x && i < 6; x = x.cause as typeof x, i++) {
+    m ||= x.shortMessage ?? x.message ?? "";
+    if (x.data?.errorName) { m = x.data.errorName; break; }
+  }
   if (/reject|denied/i.test(m)) return "You said no in your wallet. Nothing happened.";
   if (/insufficient funds/i.test(m)) return "You need a little OKB in this wallet to pay for gas.";
   if (/AlreadyStamped/.test(m)) return "You already stamped this one.";
   if (/TooEarly/.test(m)) return "Not yet. The drawer opens on its date.";
+  if (/NotACoin|CoinRefused/.test(m)) return "This coin cannot go in the drawer. Check its address.";
+  if (/BadDate/.test(m)) return "Pick a later date.";
+  if (/AlreadyTaken/.test(m)) return "You already took this one out.";
   return m.split("\n")[0].slice(0, 160) || "That did not work. Try once more.";
 }
 type Fn = "shut" | "open" | "stamp";

@@ -389,7 +389,7 @@ function Drawer({ go }: { go: (p: string) => void }) {
         <div>
           <h1>Shut your bag in the drawer.</h1>
           <p className="lead">Did you make a coin? Put your own bag in and pick a date. Before that date nobody can take it out, not even you. Your coin's receipt then shows a green mark.</p>
-          {!LIVE ? <p className="practice">The real drawer is not on X Layer yet. This one is for practice and moves no coins.</p> : null}
+          {!LIVE ? <p className="practice">The real drawer is not on X Layer yet. This one is for practice and moves no coins.</p> : <p className="practice">This is real. Try a small amount first. The code is <a href={`https://repo.sourcify.dev/196/${TILL_ADDRESS}`} target="_blank" rel="noreferrer">open for anyone to read</a> and tested, but no outside firm has checked it.</p>}
           <form onSubmit={submit} className="lock">
             {LIVE ? <label>The coin's address<input value={token} onChange={(e) => setToken(e.target.value)} placeholder="0x…" spellCheck={false} autoComplete="off" /></label> : null}
             <label>How many coins<input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="1000" /></label>
@@ -450,6 +450,7 @@ function How({ go }: { go: (p: string) => void }) {
       <section className="how-page">
         <h1>What the words on the receipt mean</h1>
         <dl>{WORDS.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+        {LIVE ? <><h2>The drawer's address</h2><p className="addr"><a href={`https://web3.okx.com/explorer/x-layer/evm/address/${TILL_ADDRESS}`} target="_blank" rel="noreferrer">{TILL_ADDRESS}</a></p></> : null}
         <h2>What Till cannot see</h2>
         <p>Till does not know who owns a wallet. A coin that left a wallet may have been sold, sent to a friend, or locked somewhere else. A happy face does not mean a coin is safe. Any coin can go to zero.</p>
         <p><A to="/" go={go} className="big">Ring up a coin</A></p>

@@ -19,12 +19,13 @@ export type Receipt = Coin & {
   ramp: { filled: number; target: number; unit: string; migrated: boolean };
   fee: { total: number; maker: number };
   /** What the maker's wallet took inside the launch itself, and what it holds now. Percent of supply. */
-  maker: { wallet: string; bought: number; holds: number } | null;
+  maker: { wallet: string; bought: number; holds: number; /** Shut in the drawer by this same wallet. */ locked: number } | null;
   /** Other wallets filled inside the launch transaction itself. */
   side: { wallets: number; bought: number; holds: number } | null;
   /** Everyone else who bought in the first ten seconds. */
   fast: { wallets: number; bought: number; holds: number } | null;
   binned: number;
+  /** Everything of this coin in the drawer, and the first date a slip of the maker opens. */
   drawer: { percent: number; until: number | null } | null;
   stamps: number | null;
 };

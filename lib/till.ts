@@ -1,5 +1,5 @@
-/** The TillCash contract on X Layer. Empty until it is deployed; the site runs in practice mode until then. */
-export const TILL_ADDRESS: string = "";
+/** The TillCash contract on X Layer (chain 196), deployed 31 December 2026. An empty string puts the site in practice mode. */
+export const TILL_ADDRESS: string = "0x1a7233d23DE0CdCE43175F3CefEa2836Bfd5DA07";
 
 const slip = {
   type: "tuple[]",
@@ -25,4 +25,12 @@ export const TILL_ABI = [
   { type: "function", name: "stamped", stateMutability: "view", inputs: [{ type: "address" }, { type: "address" }], outputs: [{ type: "bool" }] },
   { type: "function", name: "slipsOfToken", stateMutability: "view", inputs: page, outputs: [{ type: "uint256[]", name: "ids" }, slip] },
   { type: "function", name: "slipsOfOwner", stateMutability: "view", inputs: page, outputs: [{ type: "uint256[]", name: "ids" }, slip] },
+  { type: "error", name: "TooEarly", inputs: [{ type: "uint64" }] },
+  { type: "error", name: "AlreadyTaken", inputs: [] },
+  { type: "error", name: "NotYours", inputs: [] },
+  { type: "error", name: "BadDate", inputs: [] },
+  { type: "error", name: "NotACoin", inputs: [] },
+  { type: "error", name: "NothingIn", inputs: [] },
+  { type: "error", name: "CoinRefused", inputs: [] },
+  { type: "error", name: "AlreadyStamped", inputs: [] },
 ] as const;

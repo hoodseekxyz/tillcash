@@ -17,4 +17,4 @@ npm run build
 cd contracts && forge install foundry-rs/forge-std --no-git && forge test
 ```
 
-After the contract is deployed, put its address in `lib/till.ts`. Until then the drawer and the card run in practice mode.
+The drawer and the card use `0x1a7233d23DE0CdCE43175F3CefEa2836Bfd5DA07` on X Layer (source verified on Sourcify). The address lives in `lib/till.ts`; an empty string there puts the site in practice mode.

@@ -197,3 +197,5 @@ h1, h2 { font-family: var(--title); font-weight: 400; line-height: 1.05; text-wr
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .belt { overflow-x: auto; }
 }
+
+.addr { font-family: var(--slip); overflow-wrap: anywhere; }

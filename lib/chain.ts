@@ -228,7 +228,7 @@ export async function readReceipt(input: string): Promise<Receipt> {
     { address: HOOK, abi: HOOK_ABI, functionName: "launchOf", args: [token] },
     { address: HOOK, abi: HOOK_ABI, functionName: "poolKeyOf", args: [token] },
   ];
-  if (till) base.push({ address: till, abi: TILL_ABI, functionName: "inDrawer", args: [token] }, { address: till, abi: TILL_ABI, functionName: "stampsOn", args: [token] }, { address: till, abi: TILL_ABI, functionName: "slipsOfToken", args: [token, 0n, 100n] });
+  if (till) base.push({ address: till, abi: TILL_ABI, functionName: "inDrawer", args: [token] }, { address: till, abi: TILL_ABI, functionName: "stampsOn", args: [token] });
   const v = await read(base);
   const l = launchFrom(v[6]);
   if (String(v[0]).toLowerCase() !== FACTORY.toLowerCase() || !l || !v[7]) throw new NotXeno();
@@ -249,23 +249,27 @@ export async function readReceipt(input: string): Promise<Receipt> {
   let maker: Receipt["maker"] = null;
   let side: Receipt["side"] = null;
   let fast: Receipt["fast"] = null;
+  let opens: number | null = null;
   if (birth) {
     const now = await read([birth.maker, ...birth.side.map((f) => f.wallet), ...birth.fast.map((f) => f.wallet)].map((w) => ({ address: token, abi: COIN, functionName: "balanceOf", args: [w] })));
     // A wallet may have bought more later; only what it took at the start counts here.
     const group = (list: { got: number }[], at: number) => ({ wallets: list.length, bought: list.reduce((n, f) => n + f.got, 0), holds: list.reduce((n, f, i) => n + Math.min(f.got, share(now[at + i])), 0) });
-    maker = { wallet: birth.maker, bought: birth.bought, holds: share(now[0]) };
+    // Read by owner, so nobody else can crowd the maker's slips out or pose as the maker.
+    const own = till ? (await read([{ address: till, abi: TILL_ABI, functionName: "slipsOfOwner", args: [birth.maker, 0n, 200n] }]))[0] as [bigint[], { token: Address; amount: bigint; until: bigint; taken: boolean }[]] | null : null;
+    const slips = own?.[1]?.filter((s) => !s.taken && s.token.toLowerCase() === token.toLowerCase()) ?? [];
+    if (slips.length) opens = Math.min(...slips.map((s) => Number(s.until)));
+    maker = { wallet: birth.maker, bought: birth.bought, holds: share(now[0]), locked: share(slips.reduce((n, s) => n + s.amount, 0n)) };
     side = group(birth.side, 1);
     fast = group(birth.fast, 1 + birth.side.length);
   }
   const topWorth = market ? (market.top * Number(supply)) / 1e18 : null;
-  const slips = (v[10] as [bigint[], { until: bigint; taken: boolean }[]] | null)?.[1]?.filter((s) => !s.taken) ?? [];
   return {
     address: token, name: clean(v[1], 32), symbol: clean(v[2], 12), image, at: Date.now(), born: birth?.time ?? null,
     worth, top: topWorth && worth ? Math.max(topWorth, worth) : topWorth,
     ramp: { filled: filled(l, key, root), target: native ? Math.round((birth ? birth.target / 1e18 : 60) * 100) / 100 : 0, unit: native ? "OKB" : "", migrated: l.migrated },
     fee: { total: l.feePpm / 1e4, maker: (l.feePpm - l.padFeePpm) / 1e4 },
     maker, side, fast, binned: share(v[5]),
-    drawer: till ? { percent: share(v[8]), until: slips.length ? Math.min(...slips.map((s) => Number(s.until))) : null } : null,
+    drawer: till ? { percent: share(v[8]), until: opens } : null,
     stamps: till ? Number(v[9] ?? 0) : null,
   };
 }
