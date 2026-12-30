@@ -325,7 +325,7 @@ function Aisles({ shelf, bad, choose }: { shelf: Shelf | null; bad: boolean; cho
   );
 }
 
-const TIMES = [["1 week", 7], ["1 month", 30], ["3 months", 90], ["1 year", 365]] as const;
+const TIMES = [["1 day", 1], ["3 days", 3], ["1 week", 7], ["2 weeks", 14], ["1 month", 30], ["3 months", 90], ["6 months", 180], ["12 months", 365]] as const;
 function Drawer({ go }: { go: (p: string) => void }) {
   const [token, setToken] = useState("");
   const [amount, setAmount] = useState("");
