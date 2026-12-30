@@ -8,7 +8,7 @@ Tap a Xeno coin, get its receipt. Live: https://www.tillcash.fun
 
 Everything on a receipt is read from X Layer (chain 196), except the highest price, which comes from GeckoTerminal, and the OKB price, which comes from OKX.
 
-TillCash has no coin. Not affiliated with Xeno, OKX or X Layer. The contract is tested but has not been audited by an outside firm.
+The TillCash coin is XTILL, `0xB7c74601118A64872838177A57195a0206BDc86A` on X Layer. Not affiliated with Xeno, OKX or X Layer. The contract is tested but has not been audited by an outside firm.
 
 ```
 npm install

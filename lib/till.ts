@@ -2,7 +2,7 @@
 export const TILL_ADDRESS: string = "0x1a7233d23DE0CdCE43175F3CefEa2836Bfd5DA07";
 
 /** The TillCash coin on Xeno. Empty until it is launched; every page shows it once it is set. */
-export const COIN_ADDRESS: string = "";
+export const COIN_ADDRESS: string = "0xB7c74601118A64872838177A57195a0206BDc86A";
 export const TELEGRAM = "https://t.me/TillCash";
 
 const slip = {
