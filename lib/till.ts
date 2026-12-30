@@ -1,6 +1,10 @@
 /** The TillCash contract on X Layer (chain 196), deployed 31 December 2026. An empty string puts the site in practice mode. */
 export const TILL_ADDRESS: string = "0x1a7233d23DE0CdCE43175F3CefEa2836Bfd5DA07";
 
+/** The TillCash coin on Xeno. Empty until it is launched; every page shows it once it is set. */
+export const COIN_ADDRESS: string = "";
+export const TELEGRAM = "https://t.me/TillCash";
+
 const slip = {
   type: "tuple[]",
   name: "list",

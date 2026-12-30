@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { TILL_ADDRESS } from "../lib/till.js";
+import { COIN_ADDRESS, TELEGRAM, TILL_ADDRESS } from "../lib/till.js";
 import type { Receipt, Shelf, ShelfCoin } from "../lib/types.js";
-import { faceOf, money, type Mood } from "./facts.js";
+import { faceOf, money, pct, type Mood } from "./facts.js";
 import { Pic } from "./pic.js";
 import { Slip } from "./slip.js";
 import { play, setSound, soundOn } from "./sound.js";
@@ -90,20 +90,65 @@ export function App() {
         <nav aria-label="Pages">
           {links.map(([to, label]) => <A key={to} to={to} go={go} current={path === to || (to === "/" && path.startsWith("/r/"))}>{label}</A>)}
         </nav>
+        <a className="tg" href={TELEGRAM} target="_blank" rel="noreferrer"><Plane /><span><i>Join </i>Telegram</span></a>
         <button type="button" className="sound" aria-pressed={sound} onClick={() => {
           setSound(!sound);
           setS(!sound);
           play("beep");
         }}>{sound ? "Sound on" : "Sound off"}</button>
       </header>
+      {COIN_ADDRESS ? <OurCoin go={go} /> : null}
       {path === "/drawer" ? <Drawer go={go} /> : path === "/card" ? <Card card={card} go={go} /> : path === "/how" ? <How go={go} /> : (
         <Checkout key="checkout" path={path} go={go} shelf={shelf} shelfBad={shelfBad} card={card} addStamp={addStamp} />
       )}
       <footer className="foot">
-        <p><b>TillCash has no coin.</b> If someone sells you one, it is not ours.</p>
+        <div className="foot-tg">
+          <p>News and help are in one place: <b>@TillCash</b> on Telegram.</p>
+          <a className="tg" href={TELEGRAM} target="_blank" rel="noreferrer"><Plane /><span><i>Join </i>Telegram</span></a>
+        </div>
+        {COIN_ADDRESS
+          ? <p><b>TillCash has one coin.</b> Its address is at the top of this page. Any other one is not ours.</p>
+          : <p><b>There is no TillCash coin yet.</b> If one comes, its address will be on this page. If someone sells you one now, it is not ours.</p>}
         <p>We are not Xeno, OKX or X Layer. We only read what is on the chain. A receipt shows facts, and it is not advice.</p>
       </footer>
     </>
+  );
+}
+
+const Plane = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11.2 21.5 3.4c.9-.3 1.6.2 1.3 1.4l-3.3 15.5c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.2-8.3c.4-.4-.1-.6-.6-.2L6.9 13.8 2 12.3c-1-.3-1-.8 0-1.1z" fill="currentColor" /></svg>;
+
+/** Our own coin gets the same treatment as every other one: its address, and what its maker holds. */
+function OurCoin({ go }: { go: (p: string) => void }) {
+  const [copied, setCopied] = useState(false);
+  const [r, setR] = useState<Receipt | null>(null);
+  useEffect(() => {
+    let on = true;
+    fetch(`/api/receipt?token=${COIN_ADDRESS.toLowerCase()}`).then((x) => (x.ok ? x.json() : null)).then((x) => on && setR(x)).catch(() => {});
+    return () => void (on = false);
+  }, []);
+  const m = r?.maker;
+  const day = r?.drawer?.until ? new Date(r.drawer.until * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+  return (
+    <section className="ours" aria-label="The TillCash coin">
+      <div>
+        <h2>{r ? `$${r.symbol} is on Xeno` : "Our coin is on Xeno"}</h2>
+        {m ? <p>We bought {pct(m.bought)} at the start. {m.locked >= 0.005 ? `${pct(m.locked)} is shut in the drawer until ${day}. ` : ""}{pct(m.holds)} is in the maker's wallet now.</p> : <p>This is the only real address.</p>}
+      </div>
+      <button type="button" className="ca" onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(COIN_ADDRESS);
+          setCopied(true);
+          play("beep");
+          setTimeout(() => setCopied(false), 2000);
+        } catch {
+          /* the address can still be selected by hand */
+        }
+      }}><span>{COIN_ADDRESS}</span><b aria-live="polite">{copied ? "Copied" : "Copy"}</b></button>
+      <div className="ours-go">
+        <a href={`https://xeno.cash/token/${COIN_ADDRESS}`} target="_blank" rel="noreferrer">See it on Xeno</a>
+        <A to={`/r/${COIN_ADDRESS}`} go={go}>Read our receipt</A>
+      </div>
+    </section>
   );
 }
 
